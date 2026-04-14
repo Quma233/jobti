@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="JOBTI 职场人格测试，支持手机、微信和 PC 直接打开体验，还能分享你的结果和同事适配度邀请。">
+<meta name="theme-color" content="#0a0a1a">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JOBTI 职场人格测试">
+<meta property="og:description" content="测测你的职场人格，还能一键生成链接，邀请同事来测你们的适配度。">
+<title>JOBTI 职场人格测试</title>
+<style>
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:#0a0a1a;color:#fff;min-height:100vh;overflow-x:hidden}
+button{font:inherit}
+.page{display:none;min-height:100vh;padding:calc(20px + var(--safe-top)) calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));animation:fadeIn .4s ease}
+.page.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* 首页 */
+.start-page{background:linear-gradient(135deg,#0a0a1a 0%,#1a1040 50%,#0a0a1a 100%);text-align:center}
+.logo{font-size:80px;animation:float 3s ease-in-out infinite}
+.main-title{font-size:42px;font-weight:900;background:linear-gradient(135deg,#f093fb,#f5576c,#ffd200);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:16px 0 8px}
+.sub-title{font-size:18px;color:#a0a0c0;margin-bottom:18px;line-height:1.6}
+.start-entry{width:100%;max-width:400px;margin-bottom:22px;padding:16px 18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;text-align:left;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.start-entry.hidden{display:none}
+.start-entry-label{font-size:12px;letter-spacing:1px;color:#ffd200;margin-bottom:6px}
+.start-entry-title{font-size:18px;font-weight:800;margin-bottom:8px}
+.start-entry-desc{font-size:14px;line-height:1.7;color:#d4d4ef}
+.start-btn{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;border:none;padding:16px 48px;border-radius:50px;font-size:20px;font-weight:700;cursor:pointer;animation:pulse 2s infinite;box-shadow:0 8px 30px rgba(240,147,251,.4);transition:all .3s;touch-action:manipulation}
+.start-btn:active{transform:scale(.95)}
+.start-tags{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.start-tags span{background:rgba(255,255,255,.08);padding:6px 14px;border-radius:20px;font-size:13px;color:#c0c0e0}
+.start-count{margin-top:20px;font-size:14px;color:#606080}
+
+/* 答题页 */
+.quiz-page{background:linear-gradient(180deg,#0a0a1a,#1a1040);padding-top:40px}
+.progress-wrap{width:100%;max-width:400px;margin-bottom:30px}
+.progress-bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#f093fb,#f5576c);border-radius:3px;transition:width .4s ease}
+.progress-text{text-align:center;margin-top:8px;font-size:13px;color:#808090}
+.question-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 24px;width:100%;max-width:400px;backdrop-filter:blur(10px)}
+.q-number{font-size:13px;color:#f093fb;font-weight:600;margin-bottom:8px}
+.q-text{font-size:19px;font-weight:700;line-height:1.5;margin-bottom:24px}
+.q-options{display:flex;flex-direction:column;gap:12px}
+.q-opt{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 18px;font-size:15px;color:#e0e0f0;cursor:pointer;transition:all .25s;line-height:1.4;text-align:left}
+.q-opt:active,.q-opt:hover{background:rgba(240,147,251,.15);border-color:rgba(240,147,251,.5);transform:scale(1.02)}
+
+/* 结果页 */
+.result-page{background:linear-gradient(180deg,#0a0a1a,#1a1040,#0a0a1a);padding:30px 20px}
+.result-card{width:100%;max-width:400px}
+.r-header{text-align:center;margin-bottom:24px}
+.r-label{font-size:14px;color:#a0a0c0}
+.r-code{font-size:56px;font-weight:900;background:linear-gradient(135deg,#f093fb,#f5576c,#ffd200);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px}
+.r-name{font-size:28px;font-weight:800;margin:4px 0}
+.r-emoji{font-size:48px;margin:8px 0}
+.r-quote{font-size:15px;color:#ffd200;font-style:italic;margin:12px 0;line-height:1.5;padding:0 10px}
+.r-desc{background:rgba(255,255,255,.05);border-radius:16px;padding:20px;margin:16px 0;font-size:14px;color:#c0c0e0;line-height:1.8}
+.r-bars{margin:20px 0}
+.bar-item{margin-bottom:14px}
+.bar-label{font-size:13px;color:#a0a0c0;margin-bottom:4px;display:flex;justify-content:space-between}
+.bar-track{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1s ease}
+.bar-fill.c1{background:linear-gradient(90deg,#f093fb,#f5576c)}
+.bar-fill.c2{background:linear-gradient(90deg,#43e97b,#38f9d7)}
+.bar-fill.c3{background:linear-gradient(90deg,#ffd200,#ff6b6b)}
+.bar-fill.c4{background:linear-gradient(90deg,#667eea,#764ba2)}
+.bar-fill.c5{background:linear-gradient(90deg,#f093fb,#667eea)}
+.r-rarity{text-align:center;margin:16px 0;padding:12px;background:rgba(255,255,255,.05);border-radius:12px;font-size:14px;color:#c0c0e0}
+.r-relations{margin:16px 0}
+.r-rel-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:8px;font-size:14px}
+.r-rel-label{color:#a0a0c0;min-width:70px}
+.r-rel-val{color:#f093fb;font-weight:700}
+
+/* 匹配按钮 */
+.match-section{margin-top:24px;width:100%;max-width:400px}
+.match-btn{display:block;width:100%;padding:16px;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;transition:all .3s;touch-action:manipulation}
+.match-btn.primary{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;box-shadow:0 6px 24px rgba(240,147,251,.3);margin-bottom:12px}
+.match-btn.secondary{background:rgba(255,255,255,.08);color:#e0e0f0;border:1.5px solid rgba(255,255,255,.15)}
+.match-btn:active{transform:scale(.97)}
+.restart-btn{display:block;width:100%;max-width:400px;margin-top:12px;padding:14px;background:none;border:1px solid rgba(255,255,255,.15);border-radius:14px;color:#a0a0c0;font-size:15px;cursor:pointer;text-align:center;touch-action:manipulation}
+
+/* 匹配结果页 */
+.match-page{background:linear-gradient(180deg,#0a0a1a,#1a1040,#0a0a1a);padding:30px 20px}
+.match-card{width:100%;max-width:400px;text-align:center}
+.match-vs{display:flex;align-items:center;justify-content:center;gap:16px;margin:20px 0}
+.match-person{text-align:center}
+.match-person .mp-emoji{font-size:48px}
+.match-person .mp-code{font-size:22px;font-weight:800;margin:4px 0}
+.match-person .mp-name{font-size:13px;color:#a0a0c0}
+.match-x{font-size:28px;color:#f5576c;font-weight:900}
+.match-level{margin:20px 0}
+.match-level .ml-badge{display:inline-block;padding:8px 32px;border-radius:50px;font-size:28px;font-weight:900;margin-bottom:8px}
+.ml-badge.sss{background:linear-gradient(135deg,#ffd200,#ff6b6b);color:#fff;box-shadow:0 6px 24px rgba(255,210,0,.4)}
+.ml-badge.s{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff}
+.ml-badge.a{background:linear-gradient(135deg,#43e97b,#38f9d7);color:#1a1040}
+.ml-badge.b{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.ml-badge.c{background:linear-gradient(135deg,#ff9a44,#fc6076);color:#fff}
+.ml-badge.d{background:linear-gradient(135deg,#c31432,#240b36);color:#fff}
+.ml-title{font-size:20px;font-weight:700;color:#ffd200}
+.match-desc{background:rgba(255,255,255,.05);border-radius:16px;padding:20px;margin:16px 0;font-size:15px;color:#e0e0f0;line-height:1.8;text-align:left}
+.match-share-btn{display:block;width:100%;padding:16px;background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;margin-top:16px;box-shadow:0 6px 24px rgba(240,147,251,.3);touch-action:manipulation}
+
+/* 复制提示 */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:rgba(0,0,0,.85);color:#fff;padding:16px 32px;border-radius:12px;font-size:16px;z-index:999;transition:transform .3s}
+.toast.show{transform:translate(-50%,-50%) scale(1)}
+.share-sheet{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(7,7,18,.82);z-index:998}
+.share-sheet.show{display:flex}
+.share-panel{width:min(100%,420px);background:linear-gradient(180deg,rgba(26,16,64,.98),rgba(10,10,26,.98));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px;box-shadow:0 16px 50px rgba(0,0,0,.35)}
+.share-title{font-size:20px;font-weight:800;margin-bottom:8px}
+.share-desc{font-size:14px;color:#b9b9d7;line-height:1.7}
+.share-box{width:100%;margin-top:16px;min-height:138px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:14px;line-height:1.6;resize:none}
+.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.share-action{border:none;border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.share-action.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e0e0f0}
+@media (min-width:768px){
+  .progress-wrap,.question-card,.result-card,.match-section,.match-card,.restart-btn{max-width:460px}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 首页 ========== -->
+<div class="page start-page active" id="pageStart">
+  <div class="logo">💼</div>
+  <div class="main-title">JOBTI</div>
+  <div class="sub-title" id="startSubtitle">你是哪种职场人格？<br>测完还能看你和同事配不配！</div>
+  <div class="start-entry hidden" id="startEntry"></div>
+  <button class="start-btn" id="startBtn" onclick="startQuiz()">开始测试</button>
+  <div class="start-tags">
+    <span>🐒 吗喽</span><span>💀 淡淡死感</span><span>👻 精神离职</span>
+    <span>📊 汇报战神</span><span>🏃 提桶跑路</span><span>👑 卷王之王</span>
+  </div>
+  <div class="start-count" id="testCount"></div>
+</div>
+
+<!-- ========== 答题页 ========== -->
+<div class="page quiz-page" id="pageQuiz">
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText"></div>
+  </div>
+  <div class="question-card">
+    <div class="q-number" id="qNumber"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-options" id="qOptions"></div>
+  </div>
+</div>
+
+<!-- ========== 结果页 ========== -->
+<div class="page result-page" id="pageResult">
+  <div class="result-card" id="resultCard"></div>
+  <div class="match-section" id="matchSection"></div>
+  <button class="restart-btn" onclick="restart()">重新测试</button>
+</div>
+
+<!-- ========== 匹配结果页 ========== -->
+<div class="page match-page" id="pageMatch">
+  <div class="match-card" id="matchCard"></div>
+  <button class="restart-btn" onclick="restart()" style="max-width:400px;width:100%;margin-top:16px">我也要重新测</button>
+</div>
+
+<!-- 提示 -->
+<div class="toast" id="toast"></div>
+<div class="share-sheet" id="shareSheet">
+  <div class="share-panel">
+    <div class="share-title">复制分享内容</div>
+    <div class="share-desc">如果微信里没有自动复制成功，可以长按下面的文字手动复制，再发给朋友。</div>
+    <textarea class="share-box" id="shareBox" readonly></textarea>
+    <div class="share-actions">
+      <button class="share-action" onclick="copyShareBox()">再试一次复制</button>
+      <button class="share-action secondary" onclick="closeShareSheet()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 16种人格定义 =====
+const TYPES = {
+  SOLO: {
+    code:'SOLO', name:'孤勇者', emoji:'🦁',
+    quote:'"全组就我一个人扛，我不扛谁扛，问题是为什么要我扛"',
+    desc:'独自承受一切的人。需求找你、bug找你、上线找你、背锅还找你。全公司都觉得「这个找TA就行」。你不是能力强，你只是没人帮。每天都在独自战斗，像极了没有队友的王者玩家。',
+    tags:'独狼、一人成军、全组最惨',
+    bars:{班味:75,摸鱼:25,社恐:70,跑路:50,背锅:95},
+    rarity:6.8, bestMatch:'GPS', worstMatch:'PPT',
+    rel:'最佳搭档：GPS（终于有人懂我了）| 职场宿敌：PPT（我干活TA汇报？）'
+  },
+  OKK: {
+    code:'OKK', name:'乞丐人格', emoji:'🙇',
+    quote:'"行，行，好，可以，没问题，你说的都对"',
+    desc:'答应了一百件事，崩溃在第一百零一件。老板说什么都「好的」，同事加需求「行吧」，甲方改第八版「OK」。不是没脾气，是脾气全咽回去了。有一天会炸，但不是今天。',
+    tags:'老好人、人形应答机、行行行',
+    bars:{班味:80,摸鱼:20,社恐:60,跑路:30,背锅:85},
+    rarity:8.5, bestMatch:'SOLO', worstMatch:'CEO',
+    rel:'最佳搭档：SOLO（都是苦命人）| 职场宿敌：CEO（会被使唤到崩溃）'
+  },
+  APE: {
+    code:'APE', name:'吗喽', emoji:'🐒',
+    quote:'"花香蕉的钱，只能请到猴子，别问猴子为什么摸鱼"',
+    desc:'拿三千的工资操三万的心？不存在的。你给多少钱我出多少力，一切以offer金额为准。不是不努力，是性价比不允许。等价交换，童叟无欺。这份工作的唯一意义就是月底那条短信。',
+    tags:'等价交换、性价比战士、花多少给多少',
+    bars:{班味:60,摸鱼:75,社恐:50,跑路:80,背锅:20},
+    rarity:12.8, bestMatch:'GG', worstMatch:'MVP',
+    rel:'最佳搭档：GG（两个都不想多干，幸福感全组第一）| 职场宿敌：MVP（求你别卷了）'
+  },
+  RIP: {
+    code:'RIP', name:'淡淡的死感', emoji:'💀',
+    quote:'"上班如上坟，工位是我的墓地，工牌是我的墓碑"',
+    desc:'每天自带灰色滤镜。不是不开心，是已经超越了开心和不开心的范畴。进入了一种禅定般的虚无。你以为TA在思考人生，其实TA什么都没在想。班味浓度MAX，走到哪里都散发着淡淡的死感。',
+    tags:'班味之王、职场僵尸、上班如上坟',
+    bars:{班味:100,摸鱼:65,社恐:80,跑路:45,背锅:50},
+    rarity:9.2, bestMatch:'RIP', worstMatch:'MVP',
+    rel:'最佳搭档：RIP（两具尸体坐一起，安静高效）| 职场宿敌：MVP（求你别散发正能量了）'
+  },
+  AFK: {
+    code:'AFK', name:'精神离职', emoji:'👻',
+    quote:'"人在工位，魂在三亚，心在宇宙尽头"',
+    desc:'表面在开会，实际在构思辞职信的第37个版本。工作群永远回复「收到」但从不执行。TA的身体是公司的，TA的灵魂是自由的。每天最大的工作量是假装在工作。',
+    tags:'带薪发呆、人在曹营心在汉、赛博离职',
+    bars:{班味:70,摸鱼:95,社恐:65,跑路:70,背锅:15},
+    rarity:7.4, bestMatch:'NPC', worstMatch:'SOS',
+    rel:'最佳搭档：NPC（零社交摩擦，完美）| 职场宿敌：SOS（别来给我派活了）'
+  },
+  NPC: {
+    code:'NPC', name:'职场NPC', emoji:'🤖',
+    quote:'"别cue我，我就是来上班的，不是来交朋友的"',
+    desc:'每天准时上班准时下班，脸上表情从不超过三种。开会永远坐最后一排，团建永远「有事来不了」。不社交、不站队、不卷也不摆，真正的中立邪恶。存在感约等于办公室绿植。',
+    tags:'透明人、面无表情、准时下班',
+    bars:{班味:55,摸鱼:50,社恐:90,跑路:20,背锅:30},
+    rarity:5.6, bestMatch:'AFK', worstMatch:'GPS',
+    rel:'最佳搭档：AFK（零社交摩擦，完美）| 职场宿敌：GPS（别来跟我八卦了）'
+  },
+  MVP: {
+    code:'MVP', name:'卷王之王', emoji:'🏆',
+    quote:'"你不卷我不卷，谁给资本家做贡献？我卷！"',
+    desc:'早上第一个到，晚上最后一个走，午饭十分钟解决。不是因为热爱，纯粹是卷上头了停不下来。同事最怕听到TA说「我周末顺便把这个做了」。你的努力让全组人都不敢准时下班。',
+    tags:'内卷发动机、永动机、周末也在干',
+    bars:{班味:90,摸鱼:5,社恐:40,跑路:15,背锅:60},
+    rarity:4.2, bestMatch:'SOS', worstMatch:'GG',
+    rel:'最佳搭档：SOS（一个能卷一个能兜底）| 职场宿敌：GG（看到摆烂的就血压升高）'
+  },
+  CPU: {
+    code:'CPU', name:'被PUA体质', emoji:'🥺',
+    quote:'"是不是我的问题？应该是我的问题吧。对不起是我不够努力"',
+    desc:'老板说「你再想想」，TA能焦虑一整夜。领导一个眼神就开始自我检讨。明明是需求不合理，反思的却是「是不是我能力不够」。职场服从性测试永远满分。',
+    tags:'自我PUA、老板说啥信啥、职场老实人',
+    bars:{班味:85,摸鱼:10,社恐:75,跑路:10,背锅:90},
+    rarity:7.1, bestMatch:'APE', worstMatch:'CEO',
+    rel:'最佳搭档：APE（会拉你一把说：别傻了不值得）| 职场宿敌：CEO（会把你指挥到崩溃）'
+  },
+  PPT: {
+    code:'PPT', name:'汇报战神', emoji:'📊',
+    quote:'"一顿操作猛如虎，一看产出二百五。但汇报——满分"',
+    desc:'活不一定干得最好，但一定说得最好。月报写得像诺贝尔论文，周会讲得像TED演讲。把「改了一个按钮颜色」说成「完成了用户视觉体验的全面升级」。嘴强王者，PPT比代码写得好。',
+    tags:'包装大师、嘴强王者、晋升最快的人',
+    bars:{班味:50,摸鱼:60,社恐:10,跑路:35,背锅:10},
+    rarity:5.8, bestMatch:'OKK', worstMatch:'SOLO',
+    rel:'最佳搭档：OKK（一个干活一个汇报，绝配）| 职场宿敌：SOLO（干活的看汇报的，血压飙升）'
+  },
+  '404': {
+    code:'404', name:'行业劝退师', emoji:'🚫',
+    quote:'"做我们这行最忌讳的就是做我们这行"',
+    desc:'聊天永远以「别入我们这行」开头。每一个想转行进来的朋友都被TA成功劝退。从业多年，最大的收获就是后悔。但你让TA真换行？「算了，这么多年了。」专业劝退二十年，自己却一天没走。',
+    tags:'行业受害者、别来、入行一时爽',
+    bars:{班味:80,摸鱼:55,社恐:45,跑路:60,背锅:40},
+    rarity:6.5, bestMatch:'SOS', worstMatch:'PPT',
+    rel:'最佳搭档：SOS（一个吐槽一个干活，互相需要）| 职场宿敌：PPT（最恨把苦逼行业说得天花乱坠的人）'
+  },
+  SOS: {
+    code:'SOS', name:'救火队长', emoji:'🧯',
+    quote:'"别人制造问题，我负责收拾。别人挖的坑，我填"',
+    desc:'永远在处理「紧急情况」。别人闯的祸找TA擦屁股，领导拍的脑袋要TA执行。简历上写「抗压能力强」，其实是被生活逼的。不是能力突出，是别人都不行。',
+    tags:'接盘侠、人形灭火器、全组兜底',
+    bars:{班味:85,摸鱼:10,社恐:35,跑路:40,背锅:100},
+    rarity:5.3, bestMatch:'SOLO', worstMatch:'AFK',
+    rel:'最佳搭档：SOLO（两个扛事的人在一起，世界和平）| 职场宿敌：AFK（你精神离职了活谁来干？）'
+  },
+  GPS: {
+    code:'GPS', name:'活攻略', emoji:'📡',
+    quote:'"打印机怎么用问TA，报销流程问TA，食堂哪个菜好吃也问TA"',
+    desc:'公司的行走百科全书。谁和谁有矛盾、哪个厕所最干净、领导什么时候心情好，TA全知道。不是八卦，是信息差就是核心竞争力。',
+    tags:'情报局长、活地图、万事通',
+    bars:{班味:60,摸鱼:45,社恐:5,跑路:25,背锅:35},
+    rarity:4.8, bestMatch:'SOLO', worstMatch:'NPC',
+    rel:'最佳搭档：SOLO（终于有人需要我的攻略了）| 职场宿敌：NPC（跟TA聊天像跟墙说话）'
+  },
+  ICU: {
+    code:'ICU', name:'工伤晚期', emoji:'🏥',
+    quote:'"我的命是公司给的，我的病也是"',
+    desc:'颈椎病、腰椎间盘突出、鼠标手、干眼症，全是工伤。体检报告一年比一年长，医生都说「你这个年纪不应该啊」。用生命在打工，字面意义上的。',
+    tags:'职业病收集者、工伤收割机、体检报告比简历长',
+    bars:{班味:95,摸鱼:20,社恐:55,跑路:35,背锅:70},
+    rarity:6.2, bestMatch:'BYE', worstMatch:'MVP',
+    rel:'最佳搭档：BYE（一个说要走一个说要死，互相治愈）| 职场宿敌：MVP（不是每个人都是永动机啊）'
+  },
+  GG: {
+    code:'GG', name:'摆烂宗师', emoji:'🦥',
+    quote:'"已读不回，已阅不改，已知不做"',
+    desc:'不是不会做，是不想做。不是做不好，是没必要。「差不多得了」是人生信条，「60分万岁」是精神纲领。你追求卓越，我追求下班。',
+    tags:'够用就行、佛系、差不多得了',
+    bars:{班味:40,摸鱼:90,社恐:50,跑路:55,背锅:15},
+    rarity:8.8, bestMatch:'APE', worstMatch:'MVP',
+    rel:'最佳搭档：APE（达成共识：差不多得了，幸福感全组第一）| 职场宿敌：MVP（看到卷王就烦）'
+  },
+  CEO: {
+    code:'CEO', name:'精神老板', emoji:'👔',
+    quote:'"操着CEO的心，拿着实习生的钱"',
+    desc:'公司战略有问题TA看得出来，部门规划不合理TA也知道。但TA就是一个底层员工。月薪五千，格局五亿。每天最大的痛苦不是工资低，是「要是让我来管肯定不是这样」。',
+    tags:'民间CEO、指点江山、格局打开',
+    bars:{班味:65,摸鱼:30,社恐:15,跑路:25,背锅:20},
+    rarity:5.5, bestMatch:'GPS', worstMatch:'OKK',
+    rel:'最佳搭档：GPS（一个有想法一个有情报，天作之合）| 职场宿敌：OKK（会把老好人使唤到崩溃）'
+  },
+  BYE: {
+    code:'BYE', name:'提桶跑路预备役', emoji:'🏃',
+    quote:'"此处不留爷，自有留爷处，处处不留爷，回家卖红薯"',
+    desc:'简历永远在线，猎头永远在聊。每一次不爽都会打开招聘软件，每一次加班都在心里说「我要走了」。虽然说了三百次要走，但TA可能真的在第三百零一次走了。',
+    tags:'骑驴找马、随时润、简历永远在线',
+    bars:{班味:55,摸鱼:60,社恐:30,跑路:100,背锅:25},
+    rarity:7.8, bestMatch:'ICU', worstMatch:'CPU',
+    rel:'最佳搭档：ICU（一个说要走一个说要死，没有正能量但互相治愈）| 职场宿敌：CPU（你都被PUA成这样了还不走？）'
+  }
+};
+
+// ===== 12道题 =====
+const QUESTIONS = [
+  {
+    q:'周一早上闹钟响了，你的第一反应？',
+    opts:[
+      {text:'看看余额，告诉自己必须起来搞钱', scores:{APE:2,BYE:1}},
+      {text:'没反应，因为根本没睡着', scores:{MVP:2,ICU:1}},
+      {text:'闹钟？那是我的丧钟', scores:{RIP:2,GG:1}},
+      {text:'到公司再说吧...行吧...起了', scores:{OKK:2,CPU:1}}
+    ]
+  },
+  {
+    q:'老板突然说"来我办公室一下"，你？',
+    opts:[
+      {text:'心跳加速，开始回忆最近犯了什么错', scores:{CPU:2,OKK:1}},
+      {text:'无所谓，大不了走人', scores:{BYE:2,APE:1}},
+      {text:'可能是要听听我对公司战略的看法吧', scores:{CEO:2,PPT:1}},
+      {text:'假装没看到消息', scores:{AFK:2,GG:1}}
+    ]
+  },
+  {
+    q:'团建活动，你的角色是？',
+    opts:[
+      {text:'组织者+情报搜集者，全场我来安排', scores:{GPS:2,PPT:1}},
+      {text:'角落里玩手机的那个', scores:{NPC:2,RIP:1}},
+      {text:'找借口没去，在工位偷偷干活/摸鱼', scores:{SOLO:2,AFK:1}},
+      {text:'去了，因为不好意思拒绝', scores:{OKK:2,CPU:1}}
+    ]
+  },
+  {
+    q:'同事甩给你一个不属于你的任务，你？',
+    opts:[
+      {text:'"行吧..."然后默默接了', scores:{OKK:2,SOS:1}},
+      {text:'"这不是我的活，钱又没多给"', scores:{APE:2,SOLO:1}},
+      {text:'接了，还把过程包装成了一个完美汇报', scores:{PPT:2,MVP:1}},
+      {text:'接了，反正也无所谓，什么都无所谓', scores:{RIP:2,GG:1}}
+    ]
+  },
+  {
+    q:'下午3点，最困的时候，你在干嘛？',
+    opts:[
+      {text:'偷偷刷手机，但随时准备切屏', scores:{APE:2,AFK:1}},
+      {text:'困不困都一样，反正我一直在干', scores:{MVP:2,ICU:1}},
+      {text:'跟同事闲聊，顺便搜集各种情报', scores:{GPS:2,CEO:1}},
+      {text:'灵魂已经离开身体了', scores:{RIP:2,AFK:1}}
+    ]
+  },
+  {
+    q:'领导画了一个巨大的饼，你？',
+    opts:[
+      {text:'"好的我这就去做"（不管信不信）', scores:{OKK:2,CPU:1}},
+      {text:'微笑点头，心里在算到手多少钱', scores:{APE:2,BYE:1}},
+      {text:'"我觉得这个方案有几个致命问题..."', scores:{CEO:2,'404':1}},
+      {text:'无所谓，反正最后干活的还是我', scores:{SOLO:2,SOS:1}}
+    ]
+  },
+  {
+    q:'你的工位是什么状态？',
+    opts:[
+      {text:'干净到看不出有人坐过', scores:{NPC:2,AFK:1}},
+      {text:'堆满了药和零食、护腰靠垫', scores:{ICU:2,RIP:1}},
+      {text:'贴满便利贴和待办事项', scores:{SOS:2,MVP:1}},
+      {text:'养了一棵绿植，活得比我好', scores:{GG:2,'404':1}}
+    ]
+  },
+  {
+    q:'有人问你"你们这行怎么样"，你说？',
+    opts:[
+      {text:'"别来！千万别来！做这行最忌讳的就是做这行！"', scores:{'404':2,BYE:1}},
+      {text:'"还行吧"（然后就没有然后了）', scores:{NPC:2,GG:1}},
+      {text:'"其实这个行业的底层逻辑是..."（开始长篇分析）', scores:{CEO:2,GPS:1}},
+      {text:'"能活着就不错了"', scores:{RIP:2,ICU:1}}
+    ]
+  },
+  {
+    q:'周五下午6点，你的状态是？',
+    opts:[
+      {text:'5:55就收拾好包了，坐等秒走', scores:{BYE:2,APE:1}},
+      {text:'还在加班，因为下周要交', scores:{MVP:2,SOS:1}},
+      {text:'在偷偷观察老板走没走', scores:{CPU:2,OKK:1}},
+      {text:'等等，已经周五了？', scores:{RIP:2,AFK:1}}
+    ]
+  },
+  {
+    q:'公司群里发了一条重要通知，你？',
+    opts:[
+      {text:'第一个回复"收到！"', scores:{OKK:2,CPU:1}},
+      {text:'等别人都回了我再回', scores:{NPC:2,APE:1}},
+      {text:'已读不回', scores:{GG:2,AFK:1}},
+      {text:'在群里回了一大段自己的分析和建议', scores:{CEO:2,GPS:1}}
+    ]
+  },
+  {
+    q:'项目出了大问题，你的第一反应？',
+    opts:[
+      {text:'又来了，我去看看吧（已经习惯了）', scores:{SOS:2,SOLO:1}},
+      {text:'不是我负责的，关我什么事', scores:{GG:2,APE:1}},
+      {text:'完了完了，是不是我的锅', scores:{CPU:2,ICU:1}},
+      {text:'赶紧写个事故分析报告，危机就是机遇', scores:{PPT:2,CEO:1}}
+    ]
+  },
+  {
+    q:'你觉得自己还能在这公司待多久？',
+    opts:[
+      {text:'看心情，简历随时更新着', scores:{BYE:2,APE:1}},
+      {text:'走不走都无所谓了，已经麻了', scores:{RIP:2,GG:1}},
+      {text:'不走，因为懒得面试，身体也不允许折腾', scores:{NPC:2,ICU:1}},
+      {text:'要走也得先把手上的烂摊子收完', scores:{SOLO:2,SOS:1}}
+    ]
+  }
+];
+
+// ===== 匹配关系 =====
+const MATCH_MAP = {
+  'SOLO-GPS':  {level:'SSS',title:'天选工搭',desc:'一个啥都自己扛，一个啥都知道。GPS终于找到一个真正需要攻略的人，SOLO终于有一个不用开口就能懂的搭档。你们在一起能改变世界，或者至少能准时下班。'},
+  'AFK-NPC':   {level:'SSS',title:'天选工搭',desc:'一个精神不在线，一个面无表情。你们之间零社交摩擦，因为根本就没有社交。安安静静各做各的，完美。全公司最和谐的一对邻座。'},
+  'RIP-RIP':   {level:'S',title:'黄金搭档',desc:'两具尸体坐在一起，安静得像图书馆。效率出奇地高，因为都懒得说废话也懒得搞事情。死气沉沉，但莫名和谐。'},
+  'BYE-ICU':   {level:'S',title:'黄金搭档',desc:'BYE天天说要走，ICU天天说要死。午饭画面：「我要辞职了」「我腰又不行了」「简历更新了」「体检报告出来了」。没有正能量，但奇怪地互相治愈。'},
+  'APE-GG':    {level:'S',title:'黄金搭档',desc:'两个都不想多干的人坐在一起，达成了哲学层面的共识：「差不多得了」。效率不高，但幸福感全组第一。'},
+  'SOLO-SOS':  {level:'S',title:'黄金搭档',desc:'两个扛事的人终于遇到了彼此。一个独自战斗，一个四处救火。在一起能撑起整个部门，但也是最累的两个人。'},
+  'MVP-GG':    {level:'D',title:'请立即分开',desc:'卷王看摆烂的每一眼都在燃烧，摆烂看卷王每一眼都想辞职。MVP：「你能不能上点心？」GG：「你能不能别卷了？」建议分处两个公司。'},
+  'OKK-CEO':   {level:'C',title:'建议隔开坐',desc:'CEO会把OKK使唤到崩溃。因为OKK不会拒绝，而CEO永远有新想法。「我觉得流程应该改」「行好...」「这个方案也不对」「行...好...」内心在呐喊。'},
+  'APE-CPU':   {level:'B',title:'相爱相杀',desc:'一个觉得钱给少了不想干，一个觉得自己不够努力活该。CPU会自愿接APE不想做的活，APE会在CPU崩溃时说：「别傻了，这点钱不值得卖命。」某种程度上，互相拯救了。'},
+  'PPT-SOLO':  {level:'C',title:'建议隔开坐',desc:'SOLO干了所有的活，PPT做了所有的汇报。领导觉得PPT是团队支柱。SOLO：「？？？」经典名场面：干活的累死，汇报的升职。'},
+  'SOS-404':   {level:'A',title:'和平共处',desc:'一个天天救火，一个天天劝退。404：「我早说了这行不行」SOS：「说完了？来帮我擦屁股」404叹口气，还是上了。相互嫌弃又互相需要。'},
+  'CEO-MVP':   {level:'C',title:'建议隔开坐',desc:'CEO天天指点江山，MVP天天埋头苦卷。「我觉得方向不对」「你说完了吗？我要继续干了」一个嫌对方只会嘴，一个嫌对方只会卷。'},
+  'GPS-CEO':   {level:'S',title:'黄金搭档',desc:'一个有想法一个有情报，简直天作之合。CEO负责输出战略，GPS负责提供信息差。他们凑在一起的样子，像极了没人听的公司高层会议。'},
+  'CPU-BYE':   {level:'B',title:'相爱相杀',desc:'CPU被PUA到麻木，BYE天天劝TA跑。「你为什么不走啊？」「可是...是不是我的问题...」BYE恨铁不成钢，CPU总是在纠结。每天的午饭都像一场劝退会。'},
+  'APE-MVP':   {level:'D',title:'请立即分开',desc:'吗喽觉得卷王在衬托自己摸鱼，卷王觉得吗喽在拉低团队产出。「你给多少钱干多少活有错吗？」「你能不能有点上进心？」三观碎裂的声音。'},
+  'GG-SOS':    {level:'C',title:'建议隔开坐',desc:'摆烂宗师制造的问题全靠救火队长来收拾。GG：「差不多得了」SOS：「你差不多得了！」一个在前面挖坑一个在后面填，永远在循环。'},
+  'OKK-PPT':   {level:'S',title:'黄金搭档',desc:'OKK干活从不拒绝，PPT汇报从不落空。一个负责干，一个负责说。在外人看来是完美团队，但只有OKK知道自己有多累。'},
+  'NPC-GPS':   {level:'B',title:'相爱相杀',desc:'GPS拼命想跟NPC社交，NPC拼命想让GPS闭嘴。「你听说了吗？」「没有，也不想听。」GPS在NPC这里受到了前所未有的冷遇，但不知道为什么越挫越勇。'},
+};
+
+// ===== 状态变量 =====
+let currentQ = 0;
+let scores = {};
+let myType = null;
+let friendType = null;
+let inviteType = null;
+let sharedResultType = null;
+
+// 初始化
+function init() {
+  const params = new URLSearchParams(window.location.search);
+  inviteType = normalizeType(params.get('match'));
+  sharedResultType = normalizeType(params.get('result'));
+  friendType = inviteType;
+  renderStartState();
+  // 模拟测试人数
+  const count = 48763 + Math.floor(Math.random() * 5000);
+  document.getElementById('testCount').textContent = count.toLocaleString() + ' 人已测试';
+}
+
+function normalizeType(type) {
+  return type && TYPES[type] ? type : null;
+}
+
+function renderStartState() {
+  const subtitle = document.getElementById('startSubtitle');
+  const entry = document.getElementById('startEntry');
+  const startBtn = document.getElementById('startBtn');
+
+  entry.classList.add('hidden');
+  entry.innerHTML = '';
+
+  if (inviteType) {
+    const t = TYPES[inviteType];
+    subtitle.innerHTML = '你的朋友是 <b style="color:#f093fb">' + t.emoji + ' ' + t.name + '</b><br>测完看看你们适不适合一起上班！';
+    entry.innerHTML = '<div class="start-entry-label">搭档邀请</div><div class="start-entry-title">' + t.code + ' ' + t.name + ' 正在等你应战</div><div class="start-entry-desc">测完后会直接生成你和 TA 的职场适配度报告，手机、微信、PC 都可以打开。</div>';
+    entry.classList.remove('hidden');
+    startBtn.textContent = '开始我的测试';
+    return;
+  }
+
+  if (sharedResultType) {
+    const t = TYPES[sharedResultType];
+    subtitle.innerHTML = '你的朋友测出了 <b style="color:#f093fb">' + t.emoji + ' ' + t.name + '</b><br>你也来看看自己是哪一型！';
+    entry.innerHTML = '<div class="start-entry-label">朋友分享</div><div class="start-entry-title">' + t.code + ' ' + t.name + '</div><div class="start-entry-desc">' + t.quote + '</div>';
+    entry.classList.remove('hidden');
+    startBtn.textContent = '我也来测一测';
+    return;
+  }
+
+  subtitle.innerHTML = '你是哪种职场人格？<br>测完还能看你和同事配不配！';
+  startBtn.textContent = '开始测试';
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQ = 0;
+  scores = {};
+  friendType = inviteType;
+  Object.keys(TYPES).forEach(k => scores[k] = 0);
+  showPage('pageQuiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+  document.getElementById('progressFill').style.width = ((currentQ / total) * 100) + '%';
+  document.getElementById('progressText').textContent = (currentQ + 1) + ' / ' + total;
+  document.getElementById('qNumber').textContent = 'Q' + (currentQ + 1);
+  document.getElementById('qText').textContent = q.q;
+  const optDiv = document.getElementById('qOptions');
+  optDiv.innerHTML = '';
+  // 随机打乱选项顺序
+  const shuffled = q.opts.map((o, i) => ({...o, idx: i})).sort(() => Math.random() - 0.5);
+  shuffled.forEach(opt => {
+    const btn = document.createElement('div');
+    btn.className = 'q-opt';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(opt.scores);
+    optDiv.appendChild(btn);
+  });
+}
+
+function selectOption(optScores) {
+  // 累加分数
+  Object.entries(optScores).forEach(([type, score]) => {
+    scores[type] = (scores[type] || 0) + score;
+  });
+  currentQ++;
+  if (currentQ < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    calcResult();
+  }
+}
+
+function calcResult() {
+  // 找最高分类型
+  let maxScore = -1;
+  let maxType = 'RIP';
+  Object.entries(scores).forEach(([type, score]) => {
+    if (score > maxScore) {
+      maxScore = score;
+      maxType = type;
+    }
+  });
+  myType = maxType;
+  renderResult();
+}
+
+function renderResult() {
+  const t = TYPES[myType];
+  const card = document.getElementById('resultCard');
+  // 生成bar
+  let barsHtml = '';
+  const barColors = ['c1','c2','c3','c4','c5'];
+  let i = 0;
+  Object.entries(t.bars).forEach(([label, val]) => {
+    barsHtml += '<div class="bar-item"><div class="bar-label"><span>' + label + '</span><span>' + val + '%</span></div><div class="bar-track"><div class="bar-fill ' + barColors[i % 5] + '" style="width:0%" data-w="' + val + '%"></div></div></div>';
+    i++;
+  });
+
+  card.innerHTML = `
+    <div class="r-header">
+      <div class="r-label">你的职场人格是</div>
+      <div class="r-code">${t.code}</div>
+      <div class="r-emoji">${t.emoji}</div>
+      <div class="r-name">${t.name}</div>
+      <div class="r-quote">${t.quote}</div>
+    </div>
+    <div class="r-desc">${t.desc}</div>
+    <div class="r-bars">${barsHtml}</div>
+    <div class="r-rarity">🌟 全网仅 <b style="color:#ffd200">${t.rarity}%</b> 的人和你一样</div>
+    <div class="r-relations">
+      <div class="r-rel-item"><span class="r-rel-label">最佳搭档</span><span class="r-rel-val">${TYPES[t.bestMatch].emoji} ${t.bestMatch} ${TYPES[t.bestMatch].name}</span></div>
+      <div class="r-rel-item"><span class="r-rel-label">职场宿敌</span><span class="r-rel-val">${TYPES[t.worstMatch].emoji} ${t.worstMatch} ${TYPES[t.worstMatch].name}</span></div>
+    </div>
+  `;
+
+  // 匹配按钮区域
+  const matchSec = document.getElementById('matchSection');
+  if (friendType && TYPES[friendType]) {
+    // 有朋友参数，直接显示查看匹配按钮
+    matchSec.innerHTML = `
+      <button class="match-btn primary" onclick="showMatch()">🔥 查看你和 ${TYPES[friendType].name} 的适配度</button>
+      <button class="match-btn secondary" onclick="shareMyResult()">📤 分享我的结果</button>
+    `;
+  } else {
+    matchSec.innerHTML = `
+      <button class="match-btn primary" onclick="shareMatchLink()">🔥 测测你和同事的适配度</button>
+      <button class="match-btn secondary" onclick="shareMyResult()">📤 分享我的结果</button>
+    `;
+  }
+
+  showPage('pageResult');
+
+  // 延迟动画bar
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 300);
+}
+
+function getMatchKey(a, b) {
+  // 尝试两种顺序
+  const k1 = a + '-' + b;
+  const k2 = b + '-' + a;
+  if (MATCH_MAP[k1]) return MATCH_MAP[k1];
+  if (MATCH_MAP[k2]) return MATCH_MAP[k2];
+  return null;
+}
+
+function generateMatch(typeA, typeB) {
+  // 如果有预定义匹配
+  const preset = getMatchKey(typeA, typeB);
+  if (preset) return preset;
+
+  // 同类型
+  if (typeA === typeB) {
+    return {level:'A', title:'同类相认', desc:'你们是同一种职场人格！这意味着你们完全理解对方的快乐与痛苦。好处是默契十足，坏处是——两个人一起摆烂/一起焦虑/一起卷，可能会让整个团队失衡。但至少，你们是最懂彼此的人。'};
+  }
+
+  // 根据类型属性动态生成
+  const tA = TYPES[typeA], tB = TYPES[typeB];
+  const avgBars = (t) => Object.values(t.bars).reduce((a,b) => a+b, 0) / 5;
+  const diff = Math.abs(avgBars(tA) - avgBars(tB));
+
+  if (diff < 10) return {level:'A', title:'和平共处', desc:`${tA.name}和${tB.name}，你们的职场节奏差不多，不会互相打扰，也不会互相拖累。井水不犯河水，偶尔还能一起吐槽。这种关系在职场里其实挺珍贵的。`};
+  if (diff < 20) return {level:'B', title:'相爱相杀', desc:`${tA.name}遇上${tB.name}，有些地方互补，有些地方互怼。你们可能经常意见不合，但争完之后发现活还是能一起干。吵归吵，散伙饭还是得一起吃。`};
+  return {level:'B', title:'磨合期搭档', desc:`${tA.name}和${tB.name}的工作风格差异不小，但这不一定是坏事。差异意味着互补的可能性。如果你们能互相理解对方的逻辑，反而能组成一个更全面的团队。关键看磨合。`};
+}
+
+function showMatch() {
+  if (!myType || !friendType) return;
+  const match = generateMatch(myType, friendType);
+  const tA = TYPES[myType], tB = TYPES[friendType];
+
+  const card = document.getElementById('matchCard');
+  card.innerHTML = `
+    <div class="r-label" style="margin-bottom:10px">适配度报告</div>
+    <div class="match-vs">
+      <div class="match-person">
+        <div class="mp-emoji">${tA.emoji}</div>
+        <div class="mp-code">${tA.code}</div>
+        <div class="mp-name">${tA.name}</div>
+      </div>
+      <div class="match-x">×</div>
+      <div class="match-person">
+        <div class="mp-emoji">${tB.emoji}</div>
+        <div class="mp-code">${tB.code}</div>
+        <div class="mp-name">${tB.name}</div>
+      </div>
+    </div>
+    <div class="match-level">
+      <div class="ml-badge ${match.level.toLowerCase()}">${match.level}</div>
+      <div class="ml-title">${match.title}</div>
+    </div>
+    <div class="match-desc">${match.desc}</div>
+    <button class="match-share-btn" onclick="shareMatchResult()">📤 晒出你们的搭档报告</button>
+    <button class="match-btn secondary" style="margin-top:12px" onclick="shareMatchLink()">🔥 换个人匹配</button>
+  `;
+  showPage('pageMatch');
+}
+
+function shareMatchLink() {
+  const t = TYPES[myType];
+  const url = buildShareUrl({match: myType});
+  const text = '我测出了【' + t.code + ' ' + t.name + ' ' + t.emoji + '】，来测测你和我的职场适配度吧。';
+  shareContent({
+    title: 'JOBTI 职场适配度邀请',
+    text,
+    url,
+    copyMessage: '邀请内容和链接已复制！发给同事一起测吧'
+  });
+}
+
+function shareMyResult() {
+  const t = TYPES[myType];
+  const url = buildShareUrl({result: myType});
+  const text = '我的JOBTI职场人格是【' + t.code + ' ' + t.name + ' ' + t.emoji + '】' + t.quote + ' 你也来测测。';
+  shareContent({
+    title: '我的 JOBTI 测试结果',
+    text,
+    url,
+    copyMessage: '结果和链接已复制！去微信/群聊粘贴分享吧'
+  });
+}
+
+function shareMatchResult() {
+  const tA = TYPES[myType], tB = TYPES[friendType];
+  const match = generateMatch(myType, friendType);
+  const url = buildShareUrl({match: myType});
+  const text = '我是【' + tA.code + ' ' + tA.name + '】；和【' + tB.code + ' ' + tB.name + '】的适配度是【' + match.level + '级 ' + match.title + '】。你也来测测你和我的搭档指数。';
+  shareContent({
+    title: 'JOBTI 搭档报告',
+    text,
+    url,
+    copyMessage: '匹配结果和链接已复制！快去分享吧'
+  });
+}
+
+function getBaseUrl() {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.hash = '';
+  return url;
+}
+
+function buildShareUrl(params) {
+  const url = getBaseUrl();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) url.searchParams.set(key, value);
+  });
+  return url.toString();
+}
+
+function shareContent(payload) {
+  if (navigator.share) {
+    navigator.share({
+      title: payload.title,
+      text: payload.text,
+      url: payload.url
+    }).then(() => {
+      showToast('已打开系统分享面板');
+    }).catch(err => {
+      if (err && err.name === 'AbortError') return;
+      copyText(payload.text + '\n' + payload.url, payload.copyMessage);
+    });
+    return;
+  }
+  copyText(payload.text + '\n' + payload.url, payload.copyMessage);
+}
+
+function copyText(text, msg) {
+  closeShareSheet();
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch (err) {
+    copied = false;
+  }
+  document.body.removeChild(ta);
+  if (copied) {
+    showToast(msg);
+  } else {
+    openShareSheet(text);
+  }
+}
+function openShareSheet(text) {
+  const sheet = document.getElementById('shareSheet');
+  const box = document.getElementById('shareBox');
+  box.value = text;
+  sheet.classList.add('show');
+  setTimeout(() => {
+    box.focus();
+    box.select();
+  }, 50);
+  showToast('自动复制失败，请长按文字手动复制');
+}
+function closeShareSheet() {
+  document.getElementById('shareSheet').classList.remove('show');
+}
+function copyShareBox() {
+  copyText(document.getElementById('shareBox').value, '内容已复制！');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function restart() {
+  friendType = inviteType;
+  myType = null;
+  closeShareSheet();
+  if (inviteType) {
+    window.history.replaceState({}, '', buildShareUrl({match: inviteType}));
+  } else if (sharedResultType) {
+    window.history.replaceState({}, '', buildShareUrl({result: sharedResultType}));
+  } else {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  renderStartState();
+  showPage('pageStart');
+}
+
+init();
+</script>
+</body>
+</html>
